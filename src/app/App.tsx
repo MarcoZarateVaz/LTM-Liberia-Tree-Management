@@ -3,6 +3,7 @@ import { HashRouter, Link, Navigate, Route, Routes, useLocation } from 'react-ro
 import { repository } from '../repository/db'
 import { AppProvider } from './AppProvider'
 import { BrandMark } from './Brand'
+import { OwnerAccess } from './OwnerAccess'
 import { Shell } from './Shell'
 import { Welcome } from './Welcome'
 import { useApp } from './context'
@@ -57,7 +58,7 @@ function Demo() {
           <Route index element={<Welcome />} />
           <Route element={<Shell />}>
             <Route path="dashboard" element={<Dashboard />} />
-            <Route path="owner" element={<OwnerPage />} />
+            <Route path="owner" element={<OwnerAccess><OwnerPage /></OwnerAccess>} />
             <Route path="trees" element={<InventoryPage />} />
             <Route path="trees/:id" element={<TreePage />} />
             <Route path="map" element={<MapPage />} />

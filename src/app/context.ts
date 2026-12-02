@@ -12,7 +12,8 @@ export interface AppPreferences {
   orgId: string
   workerId: string
   setWorker: (id: string) => void
-  switchRole: (role: Role, orgId?: string) => void
+  switchRole: (role: Exclude<Role, 'owner'>, orgId?: string) => void
+  unlockOwner: (password: string, signal: AbortSignal) => Promise<boolean>
   online: boolean
 }
 

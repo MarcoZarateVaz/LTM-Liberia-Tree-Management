@@ -2,6 +2,22 @@
 
 Prototipo interactivo de una PWA para supervisar una inversión forestal. Incluye un inventario inicial de 1,800 árboles ficticios de Liberia Plantation, desde `LIB-0001` hasta `LIB-1800`, y espacios de ejemplo para presentar el producto a otras organizaciones. La interfaz abre en inglés y ofrece español, temas claro y oscuro y una vista de campo adaptada al teléfono.
 
+## Versión 0.2
+
+**Platform Owner** pide una contraseña en la bienvenida, en el selector de perfiles y al abrir el enlace directo `#/owner`. El acceso se vuelve a bloquear al recargar, cambiar de perfil o volver a la bienvenida. **Investor / Administrator** y **Field Worker** siguen disponibles desde la bienvenida. La contraseña se comprueba en el navegador y sirve para evitar accesos casuales en la demo. Puedes confirmar la versión en **Settings**.
+
+### Actualizar la copia local
+
+Detén la copia anterior con **Ctrl + C** y descomprime el ZIP de la 0.2 en una carpeta nueva. En el Explorador de Windows, abre la carpeta donde está `package.json`, escribe `cmd` en la barra de direcciones y pulsa **Enter**. Ejecuta `npm ci` y después `npm run dev`.
+
+Usa la misma dirección local y el mismo perfil de navegador que usabas antes para conservar los árboles e inspecciones de la demo. Normalmente es `http://localhost:5173/`. Esta actualización conserva la base de datos existente.
+
+### Actualizar el sitio de GitHub Pages
+
+1. Abre el repositorio actual en GitHub. En **Code → Add file → Upload files**, arrastra la carpeta `src` y los archivos `package.json`, `package-lock.json` y `README.md` desde el ZIP descomprimido. Guarda el cambio en `main` con **Commit changes**.
+2. Abre **Actions → Deploy LTM to GitHub Pages → Run workflow** y ejecuta el flujo en `main`.
+3. Cuando la ejecución termine en verde, abre el mismo enlace de Pages. En Windows, **Ctrl + F5** refresca la página si aún ves la versión anterior. Comprueba que **Settings** muestra `0.2.0` y que **Platform Owner** pide la contraseña.
+
 ## Ejecutar localmente
 
 Se requiere Node.js **22.12 o posterior** y npm.
@@ -28,7 +44,7 @@ Abre la dirección que muestra Vite, normalmente `http://localhost:5173/`. La pa
 4. Cambia a **Field Worker** y escanea la etiqueta o usa la búsqueda manual. Inicia una inspección, confirma el árbol y usa la evidencia de demostración para rellenar una ubicación simulada y una foto ilustrativa. Introduce las mediciones, selecciona un estado de salud, escribe una observación y revisa el resumen antes de guardar. Recarga la página y comprueba el historial del árbol y la actividad de campo.
 5. Vuelve al perfil de inversionista. En **Verification**, abre el árbol y revisa la evidencia, la fuente de la ubicación y la distancia entre coordenadas. Aprueba la evidencia o solicita otra inspección. **Random audit** permite elegir el tamaño de una muestra para pedir nuevas evidencias. En **Field workers** y **Tasks** puedes incorporar personal, asignar sectores y árboles y completar tareas. En **Alerts** puedes abrir los registros vinculados y marcar avisos como leídos.
 6. En **Reports**, elige un reporte y expórtalo como CSV. Abre el resumen ejecutivo imprimible y elige **Guardar como PDF** en el cuadro de impresión del navegador.
-7. Cambia a **Platform Owner** para consultar las métricas globales, el directorio de clientes y el uso de almacenamiento simulado. Crea o edita una organización y abre su espacio de inversionista. Entre demostraciones, utiliza **Settings → Reset demo data** para recuperar el conjunto inicial. La segunda confirmación elimina los cambios locales de la demo.
+7. Selecciona **Platform Owner** e ingresa la contraseña de demostración para consultar las métricas globales, el directorio de clientes y el uso de almacenamiento simulado. Crea o edita una organización y abre su espacio de inversionista. Entre demostraciones, utiliza **Settings → Reset demo data** para recuperar el conjunto inicial. La segunda confirmación elimina los cambios locales de la demo.
 
 El selector de idioma de la bienvenida y **Settings → Language** permiten alternar entre inglés y español. Los identificadores, los nombres propios y el texto que introduces conservan su valor original.
 
@@ -71,6 +87,7 @@ Abre `http://localhost:4173/mi-repositorio/` y después `http://localhost:4173/m
 
 ## Verificación del prototipo
 
+- Para la versión 0.2, la prueba de interfaz simulada comprobó la contraseña correcta e incorrecta, el acceso directo a `#/owner`, el bloqueo al recargar o cambiar de perfil y el indicador de versión. También pasaron las compilaciones para raíz y para la ruta de GitHub Pages.
 - Pasaron `npm run check` y las compilaciones de producción para raíz y para una ruta de repositorio. La compilación de subdirectorio se comprobó revisando sus recursos, el alcance del service worker, el precaché y los iconos.
 - Las pruebas con DOM e IndexedDB simulados recorrieron perfiles e idioma, búsqueda de inventario, expediente, mapa, módulos administrativos y guardado de una inspección. La nueva inspección actualizó el estado del árbol y las cifras del dashboard. También se probaron escrituras concurrentes, adjuntos y aislamiento entre organizaciones.
 - Se decodificaron los QR de `LIB-0001` y `LIB-1800` y se comprobaron los enlaces de expediente con el prefijo de GitHub Pages.
@@ -81,7 +98,7 @@ Abre `http://localhost:4173/mi-repositorio/` y después `http://localhost:4173/m
 - El generador usa una semilla fija para identificadores, estados, mediciones y coordenadas. Las fechas se calculan a partir del día de la primera carga o del restablecimiento, así que las tareas e inspecciones se mantienen cerca del día de la demostración.
 - Las personas y entidades del conjunto inicial son ficticias. Las fotos y la vista aérea son imágenes originales generadas para ilustrar el producto y representan escenas ficticias. Se sirven como archivos WebP locales. La cartografía opcional conserva el crédito de sus colaboradores. [Atribución de OpenStreetMap](https://www.openstreetmap.org/copyright)
 - Dexie gestiona inventario, inspecciones, organizaciones, alertas, personal, tareas y evidencias en IndexedDB. LocalStorage conserva únicamente preferencias de la app. Cada origen web, ruta base y perfil de navegador tiene su propia copia. El espacio disponible depende de la cuota del navegador. Borrar su almacenamiento elimina los cambios locales.
-- Los perfiles y la separación entre organizaciones sirven para demostrar la navegación y el alcance de los datos. El prototipo se entrega como sitio estático y la selección de perfil es libre. Usa únicamente evidencia de prueba durante una presentación.
+- Los perfiles y la separación entre organizaciones sirven para demostrar la navegación y el alcance de los datos. El sitio estático comprueba la contraseña de **Platform Owner** en el navegador. Usa únicamente evidencia de prueba durante una presentación.
 - La revisión, las auditorías y el umbral de distancia de 75 m ayudan a explicar el posible flujo de verificación. La distancia se calcula contra un punto de registro simulado y cualquier estado requiere interpretación humana. Las capacidades de cámara, GPS e instalación deben comprobarse en los teléfonos y navegadores de la presentación.
 - Los CSV y el resumen imprimible son exportaciones del estado local actual. Las fotos elegidas en el flujo de campo se conservan en el navegador que guardó la inspección.
 

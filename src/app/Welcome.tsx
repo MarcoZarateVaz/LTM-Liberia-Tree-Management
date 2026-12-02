@@ -1,4 +1,5 @@
 import { Building2, Globe2, ShieldCheck, Sprout, Trees } from 'lucide-react'
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getLabel } from '../i18n'
 import { MAIN_ORG_ID } from '../models'
@@ -13,8 +14,13 @@ const profiles = [
 ] as const
 
 export function Welcome() {
-  const { language, setLanguage, t, switchRole } = useApp()
+  const { language, setLanguage, t, role: currentRole, switchRole } = useApp()
   const navigate = useNavigate()
+
+  useEffect(() => {
+    if (currentRole === 'owner') switchRole('investor')
+  }, [currentRole, switchRole])
+
   const descriptions: Record<Role, string> = {
     investor: t('Oversee the plantation, track growth, and review tree evidence.', 'Supervisa la plantación, el crecimiento y la evidencia de cada árbol.'),
     worker: t('Scan tree tags, complete tasks, and log field inspections.', 'Escanea etiquetas, completa tareas y registra inspecciones.'),
@@ -42,7 +48,10 @@ export function Welcome() {
           <p>{t('Choose a profile to explore the platform.', 'Elige un perfil para explorar la plataforma.')}</p>
           <div className="role-options">
             {profiles.map(({ role, Icon, path, color }) => (
-              <button className="role-option" key={role} onClick={() => { switchRole(role, MAIN_ORG_ID); navigate(path) }}>
+              <button className="role-option" key={role} onClick={() => {
+                if (role !== 'owner') switchRole(role, MAIN_ORG_ID)
+                navigate(path)
+              }}>
                 <span className={`role-icon ${color}`}><Icon size={23} /></span>
                 <span className="role-option-copy"><strong>{getLabel(role, t)}</strong><small>{descriptions[role]}</small></span>
               </button>

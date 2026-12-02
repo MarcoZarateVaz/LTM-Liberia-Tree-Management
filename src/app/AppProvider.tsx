@@ -4,6 +4,7 @@ import { MAIN_ORG_ID } from '../models'
 import type { Role } from '../models'
 import { AppContext } from './context'
 import type { AppPreferences } from './context'
+import { verifyOwnerPassword } from './verifyOwnerPassword'
 
 const base = import.meta.env.BASE_URL
 const preferencePrefix = base === '/' ? 'ltm.' : `ltm:${base}.`
@@ -22,7 +23,7 @@ interface Profile { role: Role; orgId: string }
 function initialProfile(): Profile {
   const role = storage.read('role')
   return {
-    role: role === 'worker' || role === 'owner' ? role : 'investor',
+    role: role === 'worker' ? 'worker' : 'investor',
     orgId: storage.read('org') || MAIN_ORG_ID,
   }
 }
@@ -34,8 +35,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [workerId, setWorker] = useState(() => storage.read('worker') || '')
   const [online, setOnline] = useState(navigator.onLine)
   const t = useCallback((english: string, spanish: string) => language === 'es' ? spanish : english, [language])
-  const switchRole = useCallback((role: Role, orgId?: string) => {
+  const switchRole: AppPreferences['switchRole'] = useCallback((role, orgId) => {
     setProfile((current) => ({ role, orgId: orgId ?? current.orgId }))
+  }, [])
+  const unlockOwner: AppPreferences['unlockOwner'] = useCallback(async (password, signal) => {
+    if (!(await verifyOwnerPassword(password)) || signal.aborted) return false
+    setProfile((current) => ({ ...current, role: 'owner' }))
+    return true
   }, [])
   const toggleTheme = useCallback(() => setTheme((current) => current === 'light' ? 'dark' : 'light'), [])
 
@@ -48,6 +54,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     storage.write('theme', theme)
   }, [theme])
   useEffect(() => {
+    if (profile.role === 'owner') return
     storage.write('role', profile.role)
     storage.write('org', profile.orgId)
   }, [profile])
@@ -64,8 +71,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AppPreferences>(() => ({
     ...profile, language, setLanguage, theme, toggleTheme, t,
-    workerId, setWorker, switchRole, online,
-  }), [profile, language, t, theme, toggleTheme, workerId, switchRole, online])
+    workerId, setWorker, switchRole, unlockOwner, online,
+  }), [profile, language, t, theme, toggleTheme, workerId, switchRole, unlockOwner, online])
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>
 }

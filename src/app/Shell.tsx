@@ -6,6 +6,7 @@ import {
   ScanLine, Search, Settings, ShieldCheck, Sun, Trees, Users, Wifi, WifiOff, X,
 } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { version } from '../../package.json'
 import { useWorkspace } from '../hooks/useData'
 import { getLabel } from '../i18n'
 import { MAIN_ORG_ID } from '../models'
@@ -86,6 +87,7 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
         </div> : <button className="btn btn-secondary" onClick={() => setConfirm(true)}>{t('Reset demo data', 'Restablecer datos de demo')}</button>}
         {feedback && <p role="status">{feedback}</p>}
       </div>
+      <p className="settings-version">LTM {t('version', 'versión')} {version}</p>
     </Dialog>
   )
 }
@@ -120,7 +122,7 @@ export function Shell() {
   }, [])
 
   function changeProfile(next: Role) {
-    switchRole(next)
+    if (next !== 'owner') switchRole(next)
     navigate(next === 'owner' ? '/owner' : next === 'worker' ? '/field' : '/dashboard')
     setModal(null)
     setOpenNav(false)
